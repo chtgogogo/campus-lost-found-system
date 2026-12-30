@@ -2,6 +2,18 @@
 
 所有对系统的显著迭代都会记录在本文件。格式：版本 → 改了什么 / 为什么 / 怎么验证的。
 
+## 文档 · 训练证据固化：best.pt 内嵌记录导出（2026-12-30）
+
+**做了什么**：新增 `docs/bestpt-training-record.md`（人读：train_args 全量超参 + 120 轮全量指标表 + 12 类类别表）与 `docs/bestpt-train-results.json`（机读同源）。导出方式=零安装 shadow unpickler（本机有 torch 无 ultralytics，替身类解包顶层记录，不装新包、不改动 best.pt）。
+
+**为什么**：原训练输出目录 `runs/detect/lostfound_v8s_ciou` 与数据集 `dataset/final/` 已删除（checkpoint 的 train_args 路标指向它们），毕业论文的测试集 0.654 与 WIoU 消融（0.710→0.060 崩溃弃用）无原始日志文件佐证——checkpoint 是唯一幸存的原始凭证，本批把它固化成可查验文件。
+
+**关键事实（与论文口径互相印证）**：epochs=120 跑满（patience=30 未触发）｜最终 val mAP50=**0.70912**（论文写 0.710）｜数据 `dataset/final/data.yaml`｜run 名 `lostfound_v8s_ciou`（最终选 CIoU，与论文弃用 WIoU 的结论一致）｜12 类（phone/wallet/keys/backpack/suitcase/laptop/campus_card/glasses/notebook/umbrella/bottle/other）｜训练日期 2026-08-04，ultralytics 8.4.98，累计约 37.7h（batch=8/imgsz=640/device=0/workers=0）。
+
+**已知异常如实记录**：第 120 轮 `train/box_loss` 记录值 = Infinity（第 119 轮仍为 0.90751 正常；val/box_loss 全程正常收敛，best 按 fitness 选出自正常轮次）。溢出原因未查（推测与 AMP 训练侧损失聚合有关，不影响验证指标与最终模型）。
+
+**仍缺（如实登记）**：测试集 0.654 的评估输出文件（runs/detect/val 目录 2026-08-29 骨架尚在但已空）与 WIoU 消融轮的日志文件均无幸存副本；产品照片训练集/验证集（10 类）在资产台账（2026-09-28）有录但目录已不在，去向未记录。
+
 ## v20 · 上线三件套：图片签名 URL + 备份 + 定时维护（2026-09-28）
 
 背景：企业视角差距分析（联网对照 2026 企业 JD / 面试官信号 / 个保法合规）+ 既有上线瓶颈推演
